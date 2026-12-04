@@ -198,6 +198,9 @@ except ImportError:
     http.HomeAssistantView = HomeAssistantView
     http.StaticPathConfig = StaticPathConfig
 
+    helpers_http = register_mock("homeassistant.helpers.http")
+    helpers_http.KEY_HASS = web.AppKey("hass")
+
     # components.frontend
     frontend = register_mock("homeassistant.components.frontend")
     frontend.async_register_built_in_panel = MagicMock()

@@ -23,7 +23,19 @@ from .const import DATA_RUNTIME, DATA_STORE, DOMAIN
 from .runtime import async_get_runtime
 from .store import async_get_store
 
+try:
+    from homeassistant.helpers.http import KEY_HASS
+except ImportError:
+    KEY_HASS = "hass"
+
 _LOGGER = logging.getLogger(__name__)
+
+
+def _get_hass(request: web.Request) -> HomeAssistant:
+    """Return the HomeAssistant instance from the aiohttp app."""
+    if KEY_HASS in request.app:
+        return request.app[KEY_HASS]
+    return request.app["hass"]
 
 class Secret:
     def __init__(self, value: str):
@@ -401,7 +413,7 @@ class EntitiesView(HomeAssistantView):
     name = "api:google_assistant_entity_console:entities"
 
     async def get(self, request: web.Request) -> web.Response:
-        hass = request.app["hass"]
+        hass = _get_hass(request)
         try:
             entities = await async_fetch_entities_data(hass)
             yaml_filename = (await get_current_yaml_filename(hass)) or "None"
@@ -448,7 +460,7 @@ class UpdateEntityView(HomeAssistantView):
     name = "api:google_assistant_entity_console:entities:update"
 
     async def post(self, request: web.Request) -> web.Response:
-        hass = request.app["hass"]
+        hass = _get_hass(request)
         try:
             body = await request.json()
             entity_id = body.get("entity_id")
@@ -508,7 +520,7 @@ class RebuildView(HomeAssistantView):
     name = "api:google_assistant_entity_console:rebuild"
 
     async def post(self, request: web.Request) -> web.Response:
-        hass = request.app["hass"]
+        hass = _get_hass(request)
         try:
             now = dt_util.now()
             date_str = now.strftime("%m%d%y")
@@ -650,7 +662,7 @@ class SyncView(HomeAssistantView):
     name = "api:google_assistant_entity_console:sync"
 
     async def post(self, request: web.Request) -> web.Response:
-        hass = request.app["hass"]
+        hass = _get_hass(request)
         try:
             runtime = await async_get_runtime(hass)
             entity_config = await async_build_entity_config_map(hass)
@@ -684,7 +696,7 @@ class GoogleSettingsView(HomeAssistantView):
     name = "api:google_assistant_entity_console:google_settings"
 
     async def get(self, request: web.Request) -> web.Response:
-        hass = request.app["hass"]
+        hass = _get_hass(request)
         try:
             store = await async_get_store(hass)
             runtime = await async_get_runtime(hass)
@@ -700,7 +712,7 @@ class GoogleSettingsView(HomeAssistantView):
             return self.json({"error": str(err)}, status_code=500)
 
     async def post(self, request: web.Request) -> web.Response:
-        hass = request.app["hass"]
+        hass = _get_hass(request)
         try:
             body = await request.json()
             if not isinstance(body, dict):
@@ -735,7 +747,7 @@ class MigrateYamlView(HomeAssistantView):
     name = "api:google_assistant_entity_console:migrate_yaml"
 
     async def post(self, request: web.Request) -> web.Response:
-        hass = request.app["hass"]
+        hass = _get_hass(request)
         try:
             store = await async_get_store(hass)
             mig_res = await store.async_migrate_and_disable_yaml()
@@ -763,7 +775,7 @@ class RestartView(HomeAssistantView):
     name = "api:google_assistant_entity_console:restart"
 
     async def post(self, request: web.Request) -> web.Response:
-        hass = request.app["hass"]
+        hass = _get_hass(request)
         try:
             await hass.services.async_call("homeassistant", "restart", blocking=False)
             return self.json({"success": True})
@@ -777,7 +789,7 @@ class BlocklistView(HomeAssistantView):
     name = "api:google_assistant_entity_console:blocklist"
 
     async def get(self, request: web.Request) -> web.Response:
-        hass = request.app["hass"]
+        hass = _get_hass(request)
         try:
             blocklist = await async_load_blocklist(hass)
             return self.json({"blocklist": blocklist})
@@ -786,7 +798,7 @@ class BlocklistView(HomeAssistantView):
             return self.json({"error": str(err)}, status_code=500)
 
     async def post(self, request: web.Request) -> web.Response:
-        hass = request.app["hass"]
+        hass = _get_hass(request)
         try:
             body = await request.json()
             if not isinstance(body, dict):
@@ -816,7 +828,7 @@ class BlocklistAddView(HomeAssistantView):
     name = "api:google_assistant_entity_console:blocklist:add"
 
     async def post(self, request: web.Request) -> web.Response:
-        hass = request.app["hass"]
+        hass = _get_hass(request)
         try:
             body = await request.json()
             if not isinstance(body, dict):
@@ -938,7 +950,7 @@ class AIHaAgentsView(HomeAssistantView):
     name = "api:google_assistant_entity_console:ai:ha_agents"
 
     async def get(self, request: web.Request) -> web.Response:
-        hass = request.app["hass"]
+        hass = _get_hass(request)
         try:
             agents = []
             seen_ids = set()
@@ -1003,7 +1015,7 @@ class AISettingsView(HomeAssistantView):
     name = "api:google_assistant_entity_console:ai:settings"
 
     async def get(self, request: web.Request) -> web.Response:
-        hass = request.app["hass"]
+        hass = _get_hass(request)
         try:
             settings = await async_load_ai_settings(hass)
             return self.json({"settings": settings})
@@ -1011,7 +1023,7 @@ class AISettingsView(HomeAssistantView):
             return self.json({"error": str(err)}, status_code=500)
 
     async def post(self, request: web.Request) -> web.Response:
-        hass = request.app["hass"]
+        hass = _get_hass(request)
         try:
             body = await request.json()
             settings = body.get("settings", {})
@@ -1029,7 +1041,7 @@ class AIModelsView(HomeAssistantView):
     name = "api:google_assistant_entity_console:ai:models"
 
     async def post(self, request: web.Request) -> web.Response:
-        hass = request.app["hass"]
+        hass = _get_hass(request)
         try:
             body = await request.json()
             base_url = body.get("base_url", "").rstrip("/")
@@ -1084,7 +1096,7 @@ class AIGenerateNicknamesView(HomeAssistantView):
     name = "api:google_assistant_entity_console:ai:generate_nicknames"
 
     async def post(self, request: web.Request) -> web.Response:
-        hass = request.app["hass"]
+        hass = _get_hass(request)
         try:
             body = await request.json()
             entities_to_gen = body.get("entities", [])
@@ -1131,7 +1143,7 @@ class AISuggestExposureView(HomeAssistantView):
     name = "api:google_assistant_entity_console:ai:suggest_exposure"
 
     async def post(self, request: web.Request) -> web.Response:
-        hass = request.app["hass"]
+        hass = _get_hass(request)
         try:
             body = await request.json()
             entity_list = body.get("entities", [])
@@ -1193,7 +1205,7 @@ class AIGenerateSingleEntityNicknameView(HomeAssistantView):
     name = "api:google_assistant_entity_console:ai:generate_single_nickname"
 
     async def post(self, request: web.Request) -> web.Response:
-        hass = request.app["hass"]
+        hass = _get_hass(request)
         try:
             body = await request.json()
             entity_id = body.get("entity_id")
@@ -1286,7 +1298,7 @@ class McpStreamableView(HomeAssistantView):
             )
 
         try:
-            res = await async_handle_mcp_payload(request.app["hass"], payload)
+            res = await async_handle_mcp_payload(_get_hass(request), payload)
         except Exception as err:
             _LOGGER.exception("Unexpected error in MCP endpoint: %s", err)
             return web.json_response(
