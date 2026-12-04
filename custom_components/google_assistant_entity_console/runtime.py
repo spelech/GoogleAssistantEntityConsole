@@ -27,7 +27,14 @@ from homeassistant.components.google_assistant.http import (
 try:
     from homeassistant.components.google_assistant.const import SERVICE_REQUEST_SYNC
 except ImportError:
-    SERVICE_REQUEST_SYNC = "request_sync"
+    try:
+        from homeassistant.components.google_assistant.services import (
+            GoogleAssistantService,
+        )
+
+        SERVICE_REQUEST_SYNC = GoogleAssistantService.REQUEST_SYNC.value
+    except ImportError:
+        SERVICE_REQUEST_SYNC = "request_sync"
 from homeassistant.config_entries import SOURCE_IMPORT, ConfigEntryState
 from homeassistant.core import HomeAssistant, ServiceCall
 

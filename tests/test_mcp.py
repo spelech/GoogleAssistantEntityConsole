@@ -1025,9 +1025,10 @@ async def test_mcp_view_post_json(mock_hass):
 
     from aiohttp import web
     from aiohttp.test_utils import make_mocked_request
+    from homeassistant.helpers.http import KEY_HASS
 
     app = web.Application()
-    app["hass"] = mock_hass
+    app[KEY_HASS] = mock_hass
     req = make_mocked_request(
         "POST",
         "/api/google_assistant_entity_console/mcp",
@@ -1053,9 +1054,10 @@ async def test_mcp_view_post_invalid_json(mock_hass):
 
     from aiohttp import web
     from aiohttp.test_utils import make_mocked_request
+    from homeassistant.helpers.http import KEY_HASS
 
     app = web.Application()
-    app["hass"] = mock_hass
+    app[KEY_HASS] = mock_hass
     req = make_mocked_request(
         "POST",
         "/api/google_assistant_entity_console/mcp",
@@ -1083,9 +1085,10 @@ async def test_mcp_view_post_sse_stream(mock_hass):
 
     from aiohttp import web
     from aiohttp.test_utils import make_mocked_request
+    from homeassistant.helpers.http import KEY_HASS
 
     app = web.Application()
-    app["hass"] = mock_hass
+    app[KEY_HASS] = mock_hass
     req = make_mocked_request(
         "POST",
         "/api/google_assistant_entity_console/mcp",
@@ -1136,9 +1139,10 @@ async def test_mcp_view_post_notification_204(mock_hass):
 
     from aiohttp import web
     from aiohttp.test_utils import make_mocked_request
+    from homeassistant.helpers.http import KEY_HASS
 
     app = web.Application()
-    app["hass"] = mock_hass
+    app[KEY_HASS] = mock_hass
     req = make_mocked_request(
         "POST",
         "/api/google_assistant_entity_console/mcp",
@@ -1164,9 +1168,10 @@ async def test_mcp_view_post_internal_error(mock_hass):
 
     from aiohttp import web
     from aiohttp.test_utils import make_mocked_request
+    from homeassistant.helpers.http import KEY_HASS
 
     app = web.Application()
-    app["hass"] = mock_hass
+    app[KEY_HASS] = mock_hass
     req = make_mocked_request(
         "POST",
         "/api/google_assistant_entity_console/mcp",
@@ -1232,9 +1237,10 @@ async def test_mcp_view_get_health_check(mock_hass):
 
     from aiohttp import web
     from aiohttp.test_utils import make_mocked_request
+    from homeassistant.helpers.http import KEY_HASS
 
     app = web.Application()
-    app["hass"] = mock_hass
+    app[KEY_HASS] = mock_hass
     req = make_mocked_request(
         "GET",
         "/api/google_assistant_entity_console/mcp",
@@ -1259,9 +1265,10 @@ async def test_mcp_view_post_ping_fastpath_no_stream(mock_hass):
 
     from aiohttp import web
     from aiohttp.test_utils import make_mocked_request
+    from homeassistant.helpers.http import KEY_HASS
 
     app = web.Application()
-    app["hass"] = mock_hass
+    app[KEY_HASS] = mock_hass
     req = make_mocked_request(
         "POST",
         "/api/google_assistant_entity_console/mcp",
@@ -1290,9 +1297,10 @@ async def test_mcp_view_post_sse_stream_client_disconnect(mock_hass):
 
     from aiohttp import web
     from aiohttp.test_utils import make_mocked_request
+    from homeassistant.helpers.http import KEY_HASS
 
     app = web.Application()
-    app["hass"] = mock_hass
+    app[KEY_HASS] = mock_hass
     req = make_mocked_request(
         "POST",
         "/api/google_assistant_entity_console/mcp",
