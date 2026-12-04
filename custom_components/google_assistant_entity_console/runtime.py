@@ -15,7 +15,6 @@ from homeassistant.components.google_assistant.const import (
     CONF_SERVICE_ACCOUNT,
     DATA_CONFIG,
     DEFAULT_EXPOSED_DOMAINS,
-    SERVICE_REQUEST_SYNC,
 )
 from homeassistant.components.google_assistant.const import (
     DOMAIN as GA_DOMAIN,
@@ -24,6 +23,11 @@ from homeassistant.components.google_assistant.http import (
     GoogleAssistantView,
     GoogleConfig,
 )
+
+try:
+    from homeassistant.components.google_assistant.const import SERVICE_REQUEST_SYNC
+except ImportError:
+    SERVICE_REQUEST_SYNC = "request_sync"
 from homeassistant.config_entries import SOURCE_IMPORT, ConfigEntryState
 from homeassistant.core import HomeAssistant, ServiceCall
 
